@@ -92,7 +92,7 @@ pipeline {
               docker pull ${DOCKER_USERNAME}/${DOCKER_IMAGE}:latest
 
               echo "🚀 Running new container..."
-              docker run -d --name synergy-hub -p 80:80 ${DOCKER_USERNAME}/${DOCKER_IMAGE}:latest
+              docker run -d --name synergy-hub -p 5874:80 ${DOCKER_USERNAME}/${DOCKER_IMAGE}:latest
               """
           }
         }
