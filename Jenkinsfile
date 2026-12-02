@@ -72,12 +72,6 @@ pipeline {
         ]) {
           sshagent([env.SSH_CREDENTIALS_ID]) {
             sh """
-              sshpass -p "$SSH_PASS" ssh \
-                -o StrictHostKeyChecking=no \
-                -o UserKnownHostsFile=/dev/null \
-                -o PreferredAuthentications=password \
-                -o PubkeyAuthentication=no \
-                $SSH_USER@${REMOTE_HOST} <<EOF
               set -e
 
               echo "🚀 Starting deployment..."
