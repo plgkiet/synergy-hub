@@ -1,7 +1,5 @@
 pipeline {
-  agent {
-    label 'home-server'
-  }
+  agent any
 
   triggers {
     githubPush()
@@ -13,13 +11,11 @@ pipeline {
 
     REMOTE_HOST = 'cvprojecthost1.ddns.net'
     REMOTE_USER = 'cuong'
-    REMOTE_DIR = '/opt/usermanagement'
 
     SSH_CREDENTIALS_ID = 'linux_server_home'
     GIT_CREDENTIALS_ID = 'github-cred'
     DOCKER_CREDENTIALS_ID = 'DOCKER_CRED'
 
-    SERVER_PASSWORD_ID = 'ai_server'
   }
 
   stages {
@@ -32,9 +28,6 @@ pipeline {
     }
 
     stage('Build & Test Application') {
-      when {
-        branch env.BRANCH_NAME
-      }
       steps {
         sh '''
           npm install
@@ -44,9 +37,6 @@ pipeline {
     }
 
     stage('Build & Push Docker Image') {
-      when {
-        branch env.BRANCH_NAME
-      }
       steps {
         withCredentials([usernamePassword(credentialsId: env.DOCKER_CREDENTIALS_ID, usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKERHUB_TOKEN')]) {
           sh 'echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin'
@@ -58,38 +48,29 @@ pipeline {
     }
 
     stage('Deploy to Ubuntu Server') {
-      when {
-        branch env.BRANCH_NAME
-      }
       steps {
-        withCredentials([usernamePassword(credentialsId: env.SERVER_PASSWORD_ID, usernameVariable: 'SSH_USER', passwordVariable: 'SSH_PASS'),
-          ,
-          usernamePassword(
+        withCredentials([usernamePassword(
             credentialsId: env.DOCKER_CREDENTIALS_ID,
             usernameVariable: 'DOCKER_USERNAME',
             passwordVariable: 'DOCKERHUB_TOKEN'
           )
         ]) {
           sshagent([env.SSH_CREDENTIALS_ID]) {
-            sh """
+            sh '''
               set -e
-
-              echo "🚀 Starting deployment..."
-              echo "🖥️  Server: ${REMOTE_HOST}"
-              echo "👤 User: ${REMOTE_USER}"
-
-              if docker ps -a --format '{{.Names}}' | grep -qx "synergy-hub"; then
-                echo "🧹 Stopping existing container..."
-                docker stop synergy-hub || true
-                docker rm synergy-hub || true
-              fi
-
-              echo "📥 Pulling latest image..."
-              docker pull ${DOCKER_USERNAME}/${DOCKER_IMAGE}:latest
-
-              echo "🚀 Running new container..."
-              docker run -d --name synergy-hub -p 5874:80 ${DOCKER_USERNAME}/${DOCKER_IMAGE}:latest
-              """
+              set +x
+              printf '%s' "$DOCKERHUB_TOKEN" | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$REMOTE_USER@$REMOTE_HOST" "
+                set -e
+                trap 'docker logout' EXIT
+                docker login -u '$DOCKER_USERNAME' --password-stdin
+                docker pull '$DOCKER_USERNAME/$DOCKER_IMAGE:latest'
+                if docker container inspect synergy-hub >/dev/null 2>&1; then
+                  docker stop synergy-hub
+                  docker rm synergy-hub
+                fi
+                docker run -d --restart unless-stopped --name synergy-hub -p 5874:80 '$DOCKER_USERNAME/$DOCKER_IMAGE:latest'
+              "
+            '''
           }
         }
       }
