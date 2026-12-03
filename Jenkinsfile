@@ -61,7 +61,7 @@ pipeline {
               docker stop synergy-hub
               docker rm synergy-hub
             fi
-            docker run -d --restart unless-stopped --name synergy-hub -p 5874:80 "$DOCKER_USERNAME/$DOCKER_IMAGE:latest"
+            docker run -d --restart unless-stopped --name synergy-hub -p 5874:3000 "$DOCKER_USERNAME/$DOCKER_IMAGE:latest"
           '''
         }
       }
