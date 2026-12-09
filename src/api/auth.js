@@ -8,7 +8,7 @@ function normalizePermissions(res) {
 }
 
 export async function loadPermissions() {
-  const res = await http("/api/Auth/list-functions", { method: "GET" });
+  const res = await http("/api/auth/Auth/list-functions", { method: "GET" });
   const permissions = normalizePermissions(res);
   authStorage.setPermissions(permissions);
   return permissions;
@@ -40,7 +40,7 @@ export function logout() {
 }
 
 export async function register({ username, email, password }) {
-  return http("/api/Auth/register", {
+  return http("/api/auth/Auth/register", {
     method: "POST",
     body: {
       username,
@@ -52,7 +52,7 @@ export async function register({ username, email, password }) {
 }
 
 export async function activateAccount({ email, token }) {
-  return http("/api/Auth/activate-account", {
+  return http("/api/auth/Auth/activate-account", {
     method: "POST",
     body: {
       email,
@@ -63,7 +63,7 @@ export async function activateAccount({ email, token }) {
 }
 
 export async function resendActivation({ email }) {
-  return http("/api/Auth/resend-activation", {
+  return http("/api/auth/Auth/resend-activation", {
     method: "POST",
     body: {
       email,
@@ -73,7 +73,7 @@ export async function resendActivation({ email }) {
 }
 
 export async function requestNewActivationCode({ email }) {
-  return http("/api/Auth/resend-activation", {
+  return http("/api/auth/Auth/resend-activation", {
     method: "POST",
     body: {
       email,
