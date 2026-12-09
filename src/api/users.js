@@ -15,7 +15,8 @@ export function buildUserFilterPayload(filter = {}) {
   const payload = {};
 
   if (filter.username?.trim()) payload.username = filter.username.trim();
-  if (filter.displayName?.trim()) payload.displayName = filter.displayName.trim();
+  if (filter.displayName?.trim())
+    payload.displayName = filter.displayName.trim();
   if (filter.email?.trim()) payload.email = filter.email.trim();
   if (filter.phone?.trim()) payload.phone = filter.phone.trim();
   if (filter.status?.trim()) payload.status = filter.status.trim();
@@ -42,27 +43,31 @@ function buildUsersQuery({ pageIndex = 1, pageSize = 10, filter = {} } = {}) {
   return search.toString();
 }
 
-export async function getUsers({ pageIndex = 1, pageSize = 10, filter = {} } = {}) {
+export async function getUsers({
+  pageIndex = 1,
+  pageSize = 10,
+  filter = {},
+} = {}) {
   const query = buildUsersQuery({ pageIndex, pageSize, filter });
-  const res = await http(`/api/Users?${query}`, { method: "GET" });
+  const res = await http(`/api/auth/Users?${query}`, { method: "GET" });
   return extractPaginated(res, { pageIndex, pageSize });
 }
 
 export async function getUserById(id) {
-  const res = await http(`/api/Users/${id}`, { method: "GET" });
+  const res = await http(`/api/auth/Users/${id}`, { method: "GET" });
   return res?.data ?? res;
 }
 
 export async function createUser(body) {
-  const res = await http("/api/Users", { method: "POST", body });
+  const res = await http("/api/auth/Users", { method: "POST", body });
   return res?.data ?? res;
 }
 
 export async function updateUser(id, body) {
-  const res = await http(`/api/Users/${id}`, { method: "PUT", body });
+  const res = await http(`/api/auth/Users/${id}`, { method: "PUT", body });
   return res?.data ?? res;
 }
 
 export async function deleteUser(id) {
-  return http(`/api/Users/${id}`, { method: "DELETE" });
+  return http(`/api/auth/Users/${id}`, { method: "DELETE" });
 }

@@ -16,15 +16,17 @@ export function normalizeRoleList(list) {
 
 export async function getRoles({ pageIndex = 1, pageSize = 10 } = {}) {
   const res = await http(
-    `/api/Roles?pageIndex=${pageIndex}&pageSize=${pageSize}`,
-    { method: "GET" }
+    `/api/auth/Roles?pageIndex=${pageIndex}&pageSize=${pageSize}`,
+    { method: "GET" },
   );
   return extractPaginated(res, { pageIndex, pageSize });
 }
 
 /** Load all roles for dropdowns. */
 export async function getAllRoles() {
-  const res = await http("/api/Roles?pageIndex=1&pageSize=100", { method: "GET" });
+  const res = await http("/api/auth/Roles?pageIndex=1&pageSize=100", {
+    method: "GET",
+  });
   const { items } = extractPaginated(res, { pageIndex: 1, pageSize: 100 });
   const normalized = normalizeRoleList(items);
   if (normalized.length) return normalized;
@@ -32,6 +34,6 @@ export async function getAllRoles() {
   const envelope = res?.data ?? res;
   const fallback = Array.isArray(envelope)
     ? envelope
-    : envelope?.roles ?? envelope?.items ?? [];
+    : (envelope?.roles ?? envelope?.items ?? []);
   return normalizeRoleList(fallback);
 }
