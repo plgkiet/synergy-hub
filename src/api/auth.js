@@ -15,7 +15,7 @@ export async function loadPermissions() {
 }
 
 export async function login({ userName, password, rememberMe = false }) {
-  const res = await http("/api/Auth/login", {
+  const res = await http("/api/auth/Auth/login", {
     method: "POST",
     body: { userName, password, rememberMe },
     auth: false,
